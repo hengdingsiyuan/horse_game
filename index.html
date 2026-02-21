@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>马年新春跑酷 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            touch-action: none;
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            /* 3D Canvas 容器 */
+        }
+
+        #fireworks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 90;
+        }
+
+        #ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #startScreen,
+        #gameOverScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.85);
+            pointer-events: auto;
+            z-index: 100;
+        }
+
+        #victoryScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            pointer-events: auto;
+            z-index: 100;
+        }
+
+        #gameOverScreen,
+        #victoryScreen {
+            display: none;
+        }
+
+        h1 {
+            color: #ffd700;
+            font-size: 48px;
+            text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff6b6b;
+            margin-bottom: 20px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff6b6b;
+            }
+
+            50% {
+                text-shadow: 0 0 30px #ffd700, 0 0 60px #ffd700;
+            }
+        }
+
+        .subtitle {
+            color: #fff;
+            font-size: 20px;
+            margin-bottom: 40px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .btn {
+            padding: 15px 50px;
+            font-size: 24px;
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(255, 107, 107, 0.5);
+        }
+
+        #scoreBoard {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #fff;
+            font-size: 18px;
+            z-index: 50;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        #progressBar {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+            z-index: 50;
+        }
+
+        #progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b6b, #ffd700);
+            transition: width 0.1s;
+        }
+
+        .blessing {
+            position: absolute;
+            color: #ffd700;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff6b6b, 0 0 20px #000;
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+            z-index: 80;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+
+        #blessingCard {
+            background: linear-gradient(135deg, #ff6b6b, #ffd700);
+            padding: 30px 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: cardPop 0.5s ease-out;
+        }
+
+        @keyframes cardPop {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        #blessingCard h2 {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        #blessingCard p {
+            color: #fff;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            pointer-events: auto;
+            z-index: 60;
+        }
+
+        .controlBtn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            font-size: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .controlBtn:active {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        #instructions {
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="gameContainer">
+        <!-- 3D 渲染容器 -->
+        <div id="canvas-container"></div>
+        <!-- 胜利烟花画布保留原版2D实现 -->
+        <canvas id="fireworks"></canvas>
+
+        <div id="ui">
+            <div id="scoreBoard">
+                <div>距离: <span id="distance">0</span>m</div>
+                <div>祝福: <span id="blessingCount">0</span></div>
+            </div>
+            <div id="progressBar">
+                <div id="progress"></div>
+            </div>
+        </div>
+
+        <div id="startScreen">
+            <h1>马年新春跑酷 3D</h1>
+            <p class="subtitle">帮助小马穿越障碍，收集祝福，奔向新年！</p>
+            <button class="btn" onclick="startGame()">开始游戏</button>
+            <p id="instructions">点击屏幕左右两侧或按左右方向键控制移动</p>
+        </div>
+
+        <div id="gameOverScreen">
+            <h1>游戏结束</h1>
+            <p class="subtitle">小马撞到障碍了，再试一次吧！</p>
+            <button class="btn" onclick="restartGame()">重新开始</button>
+        </div>
+
+        <div id="victoryScreen">
+            <div id="blessingCard">
+                <h2>新春快乐！</h2>
+                <p id="finalBlessing"></p>
+            </div>
+            <button class="btn" onclick="restartGame()" style="margin-top: 30px;">再玩一次</button>
+        </div>
+
+        <div id="controls" style="display: none;">
+            <div class="controlBtn" id="leftBtn">←</div>
+            <div class="controlBtn" id="rightBtn">→</div>
+        </div>
+    </div>
+
+    <!-- 引入 Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // --- 核心变量 ---
+        let gameState = 'start';
+        let gameTime = 0;
+        const GAME_DURATION = 7000;
+        let lastTime = 0;
+        let animationId;
+
+        const game = {
+            speed: 0,
+            baseSpeed: 40, // 3D世界的移动速度
+            distance: 0,
+            blessingCount: 0,
+            progress: 0,
+            laneWidth: 10,
+            runFrame: 0
+        };
+
+        const finalBlessings = [
+            '愿你马年龙马精神，事业腾飞！',
+            '愿你马到成功，万事如意！',
+            '愿你一马当先，步步高升！',
+            '愿你策马奔腾，前程似锦！'
+        ];
+        const blessings = ['龙马精神', '马到成功', '一马当先', '马上有福', '策马奔腾', '千里马遇伯乐'];
+
+        // --- 3D 场景初始配置 ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        // 设置背景渐变和雾效
+        scene.background = new THREE.Color(0x87CEEB);
+        scene.fog = new THREE.Fog(0x87CEEB, 30, 150);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
+        // 设置 Y 高度为 45，Z 距离为 15，并看向 -10 的位置，使得视角俯角大约为 60 度
+        camera.position.set(0, 35, 30);
+        camera.lookAt(0, 0, -10);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+
+        // --- 灯光 ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(20, 50, 20);
+        dirLight.castShadow = true;
+        dirLight.shadow.camera.top = 100;
+        dirLight.shadow.camera.bottom = -100;
+        dirLight.shadow.camera.left = -100;
+        dirLight.shadow.camera.right = 100;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        // --- 环境构建 (跑道与草地) ---
+        const environmentGroup = new THREE.Group();
+        scene.add(environmentGroup);
+
+        // 跑道背景 (深灰色)
+        const roadGeo = new THREE.PlaneGeometry(30, 200);
+        const roadMat = new THREE.MeshLambertMaterial({ color: 0x2c3e50 });
+        const road = new THREE.Mesh(roadGeo, roadMat);
+        road.rotation.x = -Math.PI / 2;
+        road.position.z = -50;
+        road.receiveShadow = true;
+        environmentGroup.add(road);
+
+        // 草地 (两边)
+        const grassGeo = new THREE.PlaneGeometry(100, 200);
+        const grassMat = new THREE.MeshLambertMaterial({ color: 0x2E8B57 });
+        const grassLeft = new THREE.Mesh(grassGeo, grassMat);
+        grassLeft.rotation.x = -Math.PI / 2;
+        grassLeft.position.set(-65, -0.1, -50);
+        grassLeft.receiveShadow = true;
+        environmentGroup.add(grassLeft);
+
+        const grassRight = new THREE.Mesh(grassGeo, grassMat);
+        grassRight.rotation.x = -Math.PI / 2;
+        grassRight.position.set(65, -0.1, -50);
+        grassRight.receiveShadow = true;
+        environmentGroup.add(grassRight);
+
+        // 动态路面虚线
+        const lines = [];
+        const lineGeo = new THREE.PlaneGeometry(0.5, 4);
+        const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+        for (let i = 0; i < 20; i++) {
+            const z = i * -10;
+            const line1 = new THREE.Mesh(lineGeo, lineMat);
+            line1.rotation.x = -Math.PI / 2;
+            line1.position.set(-5, 0.05, z);
+            environmentGroup.add(line1);
+            lines.push(line1);
+
+            const line2 = new THREE.Mesh(lineGeo, lineMat);
+            line2.rotation.x = -Math.PI / 2;
+            line2.position.set(5, 0.05, z);
+            environmentGroup.add(line2);
+            lines.push(line2);
+        }
+
+        // --- 角色构建 (小马) ---
+        const horse = new THREE.Group();
+        const horseState = {
+            lane: 0, // 赛道索引：-1(左), 0(中), 1(右)
+            x: 0,
+            targetX: 0
+        };
+        scene.add(horse);
+
+        const bodyColor = 0xC8894F;
+        const hoofColor = 0x2D1508;
+        const darkColor = 0x3D1C0C;
+
+        // 身体
+        const bodyGeo = new THREE.BoxGeometry(4, 3, 6);
+        const bodyMat = new THREE.MeshLambertMaterial({ color: bodyColor });
+        const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+        bodyMesh.position.y = 4.5;
+        bodyMesh.castShadow = true;
+        horse.add(bodyMesh);
+
+        // 脖子
+        const neckGeo = new THREE.BoxGeometry(2, 3.5, 2);
+        const neckMesh = new THREE.Mesh(neckGeo, bodyMat);
+        neckMesh.position.set(0, 6.5, -2);
+        neckMesh.rotation.x = Math.PI / 6;
+        neckMesh.castShadow = true;
+        horse.add(neckMesh);
+
+        // 头
+        const headGeo = new THREE.BoxGeometry(2.2, 2.5, 4);
+        const headMesh = new THREE.Mesh(headGeo, bodyMat);
+        headMesh.position.set(0, 8.5, -3.5);
+        headMesh.castShadow = true;
+        horse.add(headMesh);
+
+        // 鬃毛
+        const maneGeo = new THREE.BoxGeometry(0.5, 3.5, 1.5);
+        const maneMat = new THREE.MeshLambertMaterial({ color: darkColor });
+        const maneMesh = new THREE.Mesh(maneGeo, maneMat);
+        maneMesh.position.set(0, 7.5, -1);
+        maneMesh.rotation.x = Math.PI / 6;
+        maneMesh.castShadow = true;
+        horse.add(maneMesh);
+
+        // 尾巴
+        const tailGeo = new THREE.BoxGeometry(1, 4, 1);
+        const tailMesh = new THREE.Mesh(tailGeo, maneMat);
+        tailMesh.position.set(0, 4.5, 3);
+        tailMesh.rotation.x = -Math.PI / 8;
+        tailMesh.castShadow = true;
+        horse.add(tailMesh);
+
+        // 腿的生成工厂
+        const legs = [];
+        function createLeg(x, z) {
+            const legGroup = new THREE.Group();
+            legGroup.position.set(x, 4.5, z); // 挂载点(髋/肩关节)
+
+            // 腿主体
+            const legGeo = new THREE.BoxGeometry(1.2, 3.5, 1.2);
+            const legMesh = new THREE.Mesh(legGeo, bodyMat);
+            legMesh.position.y = -1.75;
+            legMesh.castShadow = true;
+            legGroup.add(legMesh);
+
+            // 蹄子
+            const hoofGeo = new THREE.BoxGeometry(1.4, 1, 1.4);
+            const hoofMat = new THREE.MeshLambertMaterial({ color: hoofColor });
+            const hoofMesh = new THREE.Mesh(hoofGeo, hoofMat);
+            hoofMesh.position.y = -3.5 + 0.5;
+            hoofMesh.castShadow = true;
+            legGroup.add(hoofMesh);
+
+            horse.add(legGroup);
+            legs.push(legGroup);
+        }
+
+        createLeg(-1.5, -2); // 前左 0
+        createLeg(1.5, -2);  // 前右 1
+        createLeg(-1.5, 2);  // 后左 2
+        createLeg(1.5, 2);   // 后右 3
+
+        // 新春红鞍
+        const saddleGeo = new THREE.BoxGeometry(4.2, 0.5, 3);
+        const saddleMat = new THREE.MeshLambertMaterial({ color: 0xDC143C });
+        const saddleMesh = new THREE.Mesh(saddleGeo, saddleMat);
+        saddleMesh.position.set(0, 6.2, 0);
+        horse.add(saddleMesh);
+
+        // 窗口缩放响应
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 渲染循环 ---
+        function updateHorseAnimation(dt) {
+            if (gameState === 'playing') {
+                game.runFrame += dt * 15;
+            } else {
+                game.runFrame += dt * 5; // 空闲时轻微摆动
+            }
+
+            // 对角步态的腿部逻辑
+            const t = game.runFrame;
+            legs[0].rotation.x = Math.sin(t) * 0.8;            // 前左
+            legs[1].rotation.x = Math.sin(t + Math.PI) * 0.8;  // 前右
+            legs[2].rotation.x = Math.sin(t + Math.PI) * 0.8;  // 后左
+            legs[3].rotation.x = Math.sin(t) * 0.8;            // 后右
+
+            // 身体上下颠簸与身体轻微前后倾斜
+            const bounce = Math.abs(Math.sin(t * 2)) * 0.5;
+            horse.position.y = bounce;
+
+            // 尾巴摆动
+            tailMesh.rotation.z = Math.sin(t * 1.5) * 0.2;
+
+            // 水平移动平滑插值 (赛道切换)
+            horse.position.x += (horseState.targetX - horse.position.x) * 0.15;
+
+            // 转弯时稍微倾斜身体
+            const dx = horseState.targetX - horse.position.x;
+            horse.rotation.z = -dx * 0.02;
+            horse.rotation.y = -dx * 0.05;
+        }
+
+        let obstacles = [];
+        let rewards = [];
+        let finishLineObj = null;
+
+        function checkOverlap(lane, z) {
+            const minLaneDistance = 40; // 同一赛道内物品最小间距
+            const minGlobalDistance = 15; // 所有物品间的最小绝对距离（防止同一排生成一堵墙或者物品重叠）
+
+            for (let obs of obstacles) {
+                const dz = Math.abs(obs.mesh.position.z - z);
+                if (obs.lane === lane && dz < minLaneDistance) return true;
+                if (dz < minGlobalDistance) return true;
+            }
+            for (let reward of rewards) {
+                const dz = Math.abs(reward.mesh.position.z - z);
+                if (reward.lane === lane && dz < minLaneDistance) return true;
+                if (dz < minGlobalDistance) return true;
+            }
+            return false;
+        }
+
+        function createTextTexture(text, color, bgColor) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const context = canvas.getContext('2d');
+            context.fillStyle = bgColor;
+            context.fillRect(0, 0, 128, 128);
+            context.fillStyle = color;
+            context.font = 'bold 60px "Microsoft YaHei"';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(text, 64, 64);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        const fuTexture = createTextTexture('福', '#FFA500', '#FFD700');
+        const packetTexture = createTextTexture('红包', '#FFD700', '#DC143C');
+
+        function spawnObstacle() {
+            const lane = Math.floor(Math.random() * 3) - 1;
+            const z = -120;
+
+            if (checkOverlap(lane, z)) return;
+
+            const type = Math.random() > 0.5 ? 'rock' : 'barrier';
+            const obsGroup = new THREE.Group();
+
+            if (type === 'rock') {
+                const geo = new THREE.DodecahedronGeometry(2.5, 0);
+                const mat = new THREE.MeshLambertMaterial({ color: 0x696969 });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.y = 2.5;
+                mesh.castShadow = true;
+                obsGroup.add(mesh);
+                obsGroup.userData = { radius: 2.5 };
+            } else {
+                const mat = new THREE.MeshLambertMaterial({ color: 0x654321 });
+                const postGeo = new THREE.BoxGeometry(0.8, 4, 0.8);
+                const post1 = new THREE.Mesh(postGeo, mat);
+                post1.position.set(-2, 2, 0);
+                post1.castShadow = true;
+                const post2 = new THREE.Mesh(postGeo, mat);
+                post2.position.set(2, 2, 0);
+                post2.castShadow = true;
+                const barGeo = new THREE.BoxGeometry(5, 0.8, 0.8);
+                const bar = new THREE.Mesh(barGeo, new THREE.MeshLambertMaterial({ color: 0x8B4513 }));
+                bar.position.set(0, 3, 0);
+                bar.castShadow = true;
+                obsGroup.add(post1, post2, bar);
+                obsGroup.userData = { width: 5, depth: 1 };
+            }
+
+            obsGroup.position.set(lane * game.laneWidth, 0, z);
+            scene.add(obsGroup);
+            obstacles.push({ mesh: obsGroup, lane: lane, type: type });
+        }
+
+        function spawnReward() {
+            const lane = Math.floor(Math.random() * 3) - 1;
+            const z = -120;
+
+            if (checkOverlap(lane, z)) return;
+
+            const type = Math.random() > 0.5 ? 'coin' : 'redpacket';
+            let mesh;
+
+            if (type === 'coin') {
+                const geo = new THREE.CylinderGeometry(2, 2, 0.5, 16);
+                const mat = new THREE.MeshLambertMaterial({ map: fuTexture });
+                mesh = new THREE.Mesh(geo, mat);
+                mesh.rotation.x = Math.PI / 2;
+                mesh.position.y = 3;
+            } else {
+                const geo = new THREE.BoxGeometry(3, 4, 0.5);
+                const mat = new THREE.MeshLambertMaterial({ map: packetTexture });
+                mesh = new THREE.Mesh(geo, mat);
+                mesh.position.y = 3;
+            }
+
+            mesh.castShadow = true;
+            mesh.position.set(lane * game.laneWidth, 0, z);
+            scene.add(mesh);
+            rewards.push({ mesh: mesh, lane: lane, type: type, rotSpeed: 0.05 });
+        }
+
+        function showFloatingBlessing(worldPos) {
+            const blessing = blessings[Math.floor(Math.random() * blessings.length)];
+            const el = document.createElement('div');
+            el.className = 'blessing';
+            el.textContent = blessing;
+
+            const vector = worldPos.clone();
+            vector.project(camera);
+            const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+            const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.getElementById('ui').appendChild(el);
+            setTimeout(() => el.remove(), 2000);
+        }
+
+        function updateEnvironment(dt) {
+            const moveZ = game.speed * dt;
+            lines.forEach(line => {
+                line.position.z += moveZ;
+                if (line.position.z > 10) line.position.z -= 100;
+            });
+
+            if (gameState !== 'playing') return;
+
+            // 生成
+            if (!finishLineObj && gameTime < GAME_DURATION - 3000) {
+                // 因为加入了防重叠机制，这里稍微调高尝试频率让机制自行限制间隔，保证赛道足够充实
+                const spawnRate = 0.015;
+                if (Math.random() < spawnRate) spawnObstacle();
+                if (Math.random() < spawnRate * 3.5) spawnReward();
+            } else if (!finishLineObj && gameTime >= GAME_DURATION - 3000) {
+                finishLineObj = new THREE.Group();
+                // 画终点线
+                const flGeo = new THREE.PlaneGeometry(30, 4);
+                const flMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+                const flMesh = new THREE.Mesh(flGeo, flMat);
+                flMesh.rotation.x = -Math.PI / 2;
+                flMesh.position.y = 0.1;
+                finishLineObj.add(flMesh);
+
+                finishLineObj.position.set(0, 0, -120);
+                scene.add(finishLineObj);
+            }
+
+            // 更新与碰撞检测
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.mesh.position.z += moveZ;
+
+                const dx = Math.abs(horse.position.x - obs.mesh.position.x);
+                const dz = Math.abs(horse.position.z - obs.mesh.position.z);
+
+                if (dx < 3.5 && dz < 3.5) {
+                    gameOver();
+                }
+
+                if (obs.mesh.position.z > 20) {
+                    scene.remove(obs.mesh);
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            for (let i = rewards.length - 1; i >= 0; i--) {
+                const reward = rewards[i];
+                reward.mesh.position.z += moveZ;
+                reward.mesh.rotation.y += reward.rotSpeed;
+
+                const dx = Math.abs(horse.position.x - reward.mesh.position.x);
+                const dz = Math.abs(horse.position.z - reward.mesh.position.z);
+
+                if (dx < 4 && dz < 4) {
+                    game.blessingCount++;
+                    document.getElementById('blessingCount').textContent = game.blessingCount;
+                    showFloatingBlessing(reward.mesh.position);
+                    scene.remove(reward.mesh);
+                    rewards.splice(i, 1);
+                    continue;
+                }
+
+                if (reward.mesh.position.z > 20) {
+                    scene.remove(reward.mesh);
+                    rewards.splice(i, 1);
+                }
+            }
+
+            if (finishLineObj) {
+                finishLineObj.position.z += moveZ;
+                if (finishLineObj.position.z > horse.position.z) {
+                    victory();
+                }
+            }
+        }
+
+        function moveHorse(direction) {
+            if (direction === 'left' && horseState.lane > -1) {
+                horseState.lane--;
+            } else if (direction === 'right' && horseState.lane < 1) {
+                horseState.lane++;
+            }
+            horseState.targetX = horseState.lane * game.laneWidth;
+        }
+
+        // --- 交互控制 ---
+        document.addEventListener('keydown', (e) => {
+            if (gameState !== 'playing') return;
+            if (e.key === 'ArrowLeft') moveHorse('left');
+            if (e.key === 'ArrowRight') moveHorse('right');
+        });
+
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            if (gameState !== 'playing') return;
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            if (gameState !== 'playing') return;
+            const touchEndX = e.changedTouches[0].clientX;
+            const diff = touchEndX - touchStartX;
+
+            if (Math.abs(diff) > 30) {
+                if (diff > 0) moveHorse('right');
+                else moveHorse('left');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (gameState !== 'playing') return;
+            if (e.target.closest('.btn') || e.target.closest('.controlBtn')) return;
+
+            const x = e.clientX;
+            if (x < window.innerWidth / 2) moveHorse('left');
+            else moveHorse('right');
+        });
+
+        document.getElementById('leftBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (gameState === 'playing') moveHorse('left');
+        });
+
+        document.getElementById('rightBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (gameState === 'playing') moveHorse('right');
+        });
+
+        // --- 烟花效果 ---
+        const fireworksCanvas = document.getElementById('fireworks');
+        const fwCtx = fireworksCanvas.getContext('2d');
+        fireworksCanvas.width = window.innerWidth;
+        fireworksCanvas.height = window.innerHeight;
+        let fireworks = [];
+
+        function createFirework(x, y) {
+            const colors = ['#ff6b6b', '#ffd700', '#ff69b4', '#00ff88', '#00ffff', '#ff8c00', '#ffffff'];
+            const particleCount = 100;
+            const particles = [];
+            const baseColor = colors[Math.floor(Math.random() * colors.length)];
+            const multiColor = Math.random() > 0.7;
+
+            for (let i = 0; i < particleCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 2 + Math.random() * 6;
+
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity,
+                    life: 1,
+                    decay: 0.005 + Math.random() * 0.015,
+                    color: multiColor ? colors[Math.floor(Math.random() * colors.length)] : baseColor,
+                    gravity: 0.05
+                });
+            }
+            fireworks.push({ particles });
+        }
+
+        function updateFireworks() {
+            fwCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+            fireworks.forEach((fw, fwIndex) => {
+                fw.particles.forEach((p, pIndex) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= 0.95;
+                    p.vy *= 0.95;
+                    p.vy += p.gravity;
+                    p.life -= p.decay;
+
+                    if (p.life > 0) {
+                        fwCtx.globalAlpha = p.life;
+                        fwCtx.fillStyle = p.color;
+                        fwCtx.beginPath();
+                        fwCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                        fwCtx.fill();
+                    } else {
+                        fw.particles.splice(pIndex, 1);
+                    }
+                });
+                if (fw.particles.length === 0) fireworks.splice(fwIndex, 1);
+            });
+            fwCtx.globalAlpha = 1;
+        }
+
+        let fireworkInterval;
+        function startFireworks() {
+            fireworkInterval = setInterval(() => {
+                if (gameState !== 'victory') {
+                    clearInterval(fireworkInterval);
+                    return;
+                }
+                const x = Math.random() * fireworksCanvas.width;
+                const y = Math.random() * fireworksCanvas.height * 0.7;
+                createFirework(x, y);
+            }, 200);
+
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const x = (i + 1) * (fireworksCanvas.width / 9);
+                    const y = fireworksCanvas.height * 0.2 + Math.random() * 300;
+                    createFirework(x, y);
+                }, i * 100);
+            }
+        }
+
+        function animate(currentTime) {
+            animationId = requestAnimationFrame(animate);
+            const deltaTime = (currentTime - lastTime) / 1000 || 0;
+            lastTime = currentTime;
+
+            updateHorseAnimation(deltaTime);
+
+            if (gameState === 'playing') {
+                updateEnvironment(deltaTime);
+
+                gameTime += deltaTime * 1000;
+                game.progress = Math.min(gameTime / GAME_DURATION * 100, 100);
+                document.getElementById('progress').style.width = game.progress + '%';
+
+                game.distance += (game.speed * deltaTime);
+                document.getElementById('distance').textContent = Math.floor(game.distance);
+            }
+
+            if (gameState === 'victory') {
+                updateFireworks();
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        requestAnimationFrame(animate);
+
+        function startGame() {
+            restartGame();
+        }
+
+        function gameOver() {
+            gameState = 'over';
+            document.getElementById('gameOverScreen').style.display = 'flex';
+            document.getElementById('controls').style.display = 'none';
+        }
+
+        function victory() {
+            gameState = 'victory';
+            document.getElementById('victoryScreen').style.display = 'flex';
+            document.getElementById('controls').style.display = 'none';
+
+            const blessing = finalBlessings[Math.floor(Math.random() * finalBlessings.length)];
+            document.getElementById('finalBlessing').textContent = blessing;
+
+            startFireworks();
+        }
+
+        function restartGame() {
+            gameState = 'playing';
+            game.speed = game.baseSpeed;
+            horseState.lane = 0;
+            horseState.targetX = 0;
+            horse.position.x = 0;
+            gameTime = 0;
+            game.distance = 0;
+            game.blessingCount = 0;
+            document.getElementById('distance').textContent = '0';
+            document.getElementById('blessingCount').textContent = '0';
+            document.getElementById('progress').style.width = '0%';
+
+            obstacles.forEach(obs => scene.remove(obs.mesh));
+            obstacles = [];
+            rewards.forEach(rew => scene.remove(rew.mesh));
+            rewards = [];
+            if (finishLineObj) {
+                scene.remove(finishLineObj);
+                finishLineObj = null;
+            }
+
+            fwCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+            fireworks = [];
+
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('victoryScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('controls').style.display = 'flex';
+
+            lastTime = performance.now();
+        }
+    </script>
+</body>
+
+</html>
